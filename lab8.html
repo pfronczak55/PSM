@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PSM — Laboratorium 8: Wi-Fi i MQTT — podstawy systemów IoT</title>
+<style>
+:root{--txt:#111;--code-bg:#f8f8f8;--code-bd:#bfbfbf}
+*{box-sizing:border-box}
+html{background:#e9e9e9}
+body{margin:0 auto;max-width:860px;background:#fff;color:var(--txt);padding:48px 64px 80px;
+ font-family:"Latin Modern Roman","CMU Serif","Computer Modern Serif","TeX Gyre Termes",Georgia,"Times New Roman",serif;
+ font-size:17px;line-height:1.5;box-shadow:0 0 12px rgba(0,0,0,.12)}
+@media (max-width:700px){body{padding:24px 16px 48px;font-size:16px}}
+a{color:#1a0dab}
+p{margin:.45em 0}
+h2{font-size:1.45em;margin:1.8em 0 .6em;font-weight:bold}
+h3{font-size:1.18em;margin:1.4em 0 .5em;font-weight:bold}
+h2 .num,h3 .num{display:inline-block;min-width:2.1em}
+h3 .num{min-width:2.6em}
+.title{text-align:center;padding:70px 0 40px}
+.title h1{font-size:1.75em;font-weight:normal;margin:0 0 .6em;line-height:1.3}
+.title hr{width:60%;border:0;border-top:1px solid #7b2fa8;margin:0 auto 1em}
+.title .sub{font-size:1.1em}.title .auth{font-size:.92em;margin-top:1.5em}
+.toc h2{margin-top:1em}
+.toc ol{list-style:none;padding:0;margin:0}
+.toc>ol>li{margin:.55em 0;font-weight:bold}
+.toc ol ol{margin:.15em 0 0 1.6em;font-weight:normal;font-size:.95em}
+.toc a{color:inherit;text-decoration:none}.toc a:hover{text-decoration:underline}
+.toc span{display:inline-block;min-width:2.1em}
+ul,ol{margin:.4em 0;padding-left:1.8em}
+li{margin:.25em 0}
+ul.tight li,ol.tight li{margin:.05em 0}
+code.tt{font-family:"Latin Modern Mono","CMU Typewriter Text","DejaVu Sans Mono",Consolas,monospace;font-size:.92em}
+.disp{text-align:center;margin:.5em 0}
+table.bt2{border-collapse:collapse;margin:.7em auto}
+table.bt2 th{font-weight:bold;border-bottom:1px solid #000;padding:2px 10px;text-align:left}
+table.bt2 td{padding:1px 10px}
+table.bt2 th+th,table.bt2 td+td{border-left:1px solid #000}
+table.fill td{min-width:9em}table.fill td+td{min-width:10em}
+table.fill tbody tr td{border-bottom:1px dotted #bbb;height:1.6em}
+figure{margin:1.2em 0;text-align:center}
+figure img{max-width:100%;height:auto}
+figcaption{text-align:left;margin-top:.5em}
+.eq{display:flex;align-items:center;margin:.6em 0}
+.eq math{flex:1;font-size:1.05em}
+.eqn{min-width:2.5em;text-align:right}
+/* boxes */
+.box{--c:#007f8d;--bg:#f2f9f9;position:relative;border:1.3px solid var(--c);background:var(--bg);border-radius:7px;
+ margin:2.1em 0 1.2em;padding:1em 1em .7em}
+.box.hasic{padding-left:3.4em}
+.box>.bt{position:absolute;top:0;left:2.4em;transform:translateY(-55%);background:var(--c);color:#fff;
+ padding:.1em .7em;border-radius:3px;font-size:1em;line-height:1.35}
+.box>.bt code.tt{color:#fff}
+.box>.ic{position:absolute;left:.7em;top:1em;width:1.9em;height:1.9em;color:var(--c)}
+.box>.ic svg{width:100%;height:100%;display:block}
+.box.task{--c:#991006;--bg:#faf3f3}
+.box.info{--c:#007f8d;--bg:#f2f9f9}
+.box.warn{--c:#e53312;--bg:#fef5f3}
+.box.tip{--c:#004a6c;--bg:#f2f6f8}
+.box.meas{--c:#008000;--bg:#fff;border-radius:3px;padding-top:2.3em;border-width:1.6px}
+.box.final{--c:#6a1b9a;--bg:#fff;border-radius:3px;padding-top:2.3em;border-width:1.6px}
+.box.meas>.bt,.box.final>.bt{left:0;right:0;transform:none;border-radius:0;padding:.25em 1em;font-weight:bold}
+.box .box{margin-left:.2em;margin-right:.2em}
+/* code */
+pre.code{background:var(--code-bg);border:1px solid var(--code-bd);margin:.6em 0;padding:.45em .6em .45em 0;
+ overflow-x:auto;font-family:"DejaVu Sans Mono","Latin Modern Mono",Consolas,Menlo,monospace;font-size:.82em;line-height:1.55;
+ counter-reset:ln;tab-size:4}
+pre.code code{display:block;white-space:pre}
+pre.code .ln{counter-increment:ln}
+pre.code .ln::before{content:counter(ln);display:inline-block;width:2.6em;padding-right:.9em;margin-right:.3em;text-align:right;
+ color:#999;font-size:.8em;user-select:none;-webkit-user-select:none}
+pre.code .k{color:#2a3fbf}
+pre.code .b{color:#8a2be2}
+pre.code .s{color:#c25f00}
+pre.code .c{color:#2e7d32;font-style:italic}
+figure.diag{max-width:640px;margin:1.4em auto}figure.diag svg{width:100%;height:auto;display:block}
+.box.final+.box.final{margin-top:1.2em}
+@media print{html{background:#fff}body{box-shadow:none;max-width:none;padding:0}.box,pre.code,figure{break-inside:avoid}}
+</style>
+</head>
+<body>
+
+<header class="title">
+<h1>Podstawy Systemów Mikroprocesorowych<br>Laboratorium</h1>
+<hr>
+<p class="sub">Laboratorium 8: Wi-Fi i MQTT — podstawy systemów IoT</p>
+<p class="auth">Autorzy: Dariusz Tefelski, Angelika Tefelska</p>
+</header>
+
+<nav class="toc">
+<h2 class="nonum">Spis treści</h2>
+<ol>
+<li><a href="#s1"><span>1</span>Wprowadzenie</a></li>
+<li><a href="#s2"><span>2</span>Wyposażenie i przygotowanie stanowiska</a></li>
+<li><a href="#s3"><span>3</span>Zadanie 1: Połączenie Raspberry Pi Pico 2 W z Wi-Fi</a></li>
+<li><a href="#s4"><span>4</span>Zadanie 2: MQTT — model publish/subscribe</a></li>
+<li><a href="#s5"><span>5</span>Zadanie 3: Przygotowanie Adafruit IO</a></li>
+<li><a href="#s6"><span>6</span>Zadanie 4: Pierwsza publikacja MQTT</a></li>
+<li><a href="#s7"><span>7</span>Zadanie 5: Dane z DS18B20 w chmurze</a></li>
+<li><a href="#s8"><span>8</span>Zadanie 6: Odbieranie poleceń z MQTT</a></li>
+<li><a href="#s9"><span>9</span>Zadanie końcowe: Miniwęzeł IoT</a></li>
+<li><a href="#s10"><span>10</span>Podsumowanie</a></li>
+</ol>
+</nav>
+
+<h2 id="s1"><span class="num">1</span>Wprowadzenie</h2>
+<section class="box task hasic"><div class="bt">Cel ćwiczenia</div><div class="ic"><svg viewBox="0 0 576 512" aria-hidden="true"><path fill="currentColor" d="M572.5 241.4C518.3 135.6 410.9 64 288 64S57.7 135.6 3.5 241.4a32.4 32.4 0 0 0 0 29.2C57.7 376.4 165.1 448 288 448s230.3-71.6 284.5-177.4a32.4 32.4 0 0 0 0-29.2zM288 400a144 144 0 1 1 144-144 143.9 143.9 0 0 1-144 144zm0-240a95.3 95.3 0 0 0-25.3 3.8 47.9 47.9 0 0 1-66.9 66.9A95.8 95.8 0 1 0 288 160z"/></svg></div><div class="bb"><p>Celem ćwiczenia jest wykorzystanie interfejsu Wi-Fi Raspberry Pi Pico 2 W do komunikacji z usługą sieciową oraz poznanie protokołu MQTT. W czasie laboratorium mikrokontroler będzie zarówno wysyłał dane pomiarowe do chmury, jak i odbierał z niej polecenia sterujące.</p></div></section><p>W poprzednich laboratoriach komunikacja odbywała się głównie pomiędzy urządzeniami znajdującymi się na jednym stanowisku. Tym razem Raspberry Pi Pico 2 W zostanie podłączone do sieci Wi-Fi i będzie wymieniało dane z brokerem MQTT. W laboratorium wykorzystamy platformę <b>Adafruit IO</b>.</p><section class="box info hasic"><div class="bt">Czym jest IoT?</div><div class="ic"><svg viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M256 8C119 8 8 119.1 8 256c0 137 111 248 248 248s248-111 248-248C504 119.1 393 8 256 8zm0 110a42 42 0 1 1 0 84 42 42 0 0 1 0-84zm56 254c0 6.6-5.4 12-12 12h-88c-6.6 0-12-5.4-12-12v-24c0-6.6 5.4-12 12-12h12v-64h-12c-6.6 0-12-5.4-12-12v-24c0-6.6 5.4-12 12-12h64c6.6 0 12 5.4 12 12v100h12c6.6 0 12 5.4 12 12v24z"/></svg></div><div class="bb"><p>Internet Rzeczy (<i>Internet of Things, IoT</i>) obejmuje urządzenia wyposażone w czujniki, elementy wykonawcze oraz interfejs sieciowy, które mogą wymieniać dane z innymi urządzeniami lub usługami.</p>
+<p>Typowy system IoT składa się z:</p>
+<ul class="tight"><li>urządzenia sterującego, np. Raspberry Pi Pico 2 W,</li><li>sieci komunikacyjnej, np. Wi-Fi,</li><li>protokołu wymiany danych, np. MQTT,</li><li>serwera lub brokera,</li><li>aplikacji prezentującej dane lub umożliwiającej sterowanie.</li></ul></div></section><h2 id="s2"><span class="num">2</span>Wyposażenie i przygotowanie stanowiska</h2>
+<p>Do wykonania ćwiczenia potrzebne są:</p>
+<ul>
+<li>płytka dydaktyczna z Raspberry Pi Pico 2 W,</li>
+<li>czujnik DS18B20 z Laboratorium 7,</li>
+<li>jedna z diod LED na płytce,</li>
+<li>serwomechanizm S90 (do zadania rozszerzającego),</li>
+<li>komputer z dostępem do Internetu,</li>
+<li>dostęp do sieci Wi-Fi 2,4&nbsp;GHz,</li>
+<li>konto Adafruit IO przygotowane przez studenta lub prowadzącego.</li>
+</ul>
+<p>W ćwiczeniu wykorzystamy:</p>
+<ul><li>DS18B20 na <code class="tt">GP14</code>,</li><li>diodę LED na <code class="tt">GP15</code>,</li><li>serwomechanizm na <code class="tt">GP16</code> (w zadaniu rozszerzającym).</li></ul>
+
+<h2 id="s3"><span class="num">3</span>Zadanie 1: Połączenie Raspberry Pi Pico 2 W z Wi-Fi</h2>
+<p>Raspberry Pi Pico 2 W może pracować w różnych trybach sieciowych. W tym laboratorium wykorzystamy tryb <b>station</b>, w którym mikrokontroler łączy się z istniejącym punktem dostępowym Wi-Fi.</p><section class="box task hasic"><div class="bt">Zadanie 1.1 — Plik z danymi dostępowymi</div><div class="ic"><svg viewBox="0 0 576 512" aria-hidden="true"><path fill="currentColor" d="M572.5 241.4C518.3 135.6 410.9 64 288 64S57.7 135.6 3.5 241.4a32.4 32.4 0 0 0 0 29.2C57.7 376.4 165.1 448 288 448s230.3-71.6 284.5-177.4a32.4 32.4 0 0 0 0-29.2zM288 400a144 144 0 1 1 144-144 143.9 143.9 0 0 1-144 144zm0-240a95.3 95.3 0 0 0-25.3 3.8 47.9 47.9 0 0 1-66.9 66.9A95.8 95.8 0 1 0 288 160z"/></svg></div><div class="bb"><p>Utwórz w pamięci Raspberry Pi Pico plik:</p><p class="disp"><code class="tt">secrets.py</code></p>
+<p>o zawartości:</p><pre class="code"><code><span class="ln">WIFI_SSID = <span class="s">'nazwa_sieci'</span></span>
+<span class="ln">WIFI_PASSWORD = <span class="s">'haslo_do_sieci'</span></span>
+<span class="ln"></span>
+<span class="ln">AIO_USERNAME = <span class="s">'nazwa_uzytkownika'</span></span>
+<span class="ln">AIO_KEY = <span class="s">'klucz_Adafruit_IO'</span></span></code></pre>
+<p>W kolejnych programach będziemy importować te wartości zamiast wpisywać je bezpośrednio do głównego kodu.</p>
+<p>Na razie uzupełnij dane związane z nazwą sieci i hasłem przekazane przez prowadzącego. Zmienne <code class="tt">AIO_*</code> zostaw na razie puste.</p></div></section><section class="box info hasic"><div class="bt">Dlaczego osobny plik <code class="tt">secrets.py</code>?</div><div class="ic"><svg viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M256 8C119 8 8 119.1 8 256c0 137 111 248 248 248s248-111 248-248C504 119.1 393 8 256 8zm0 110a42 42 0 1 1 0 84 42 42 0 0 1 0-84zm56 254c0 6.6-5.4 12-12 12h-88c-6.6 0-12-5.4-12-12v-24c0-6.6 5.4-12 12-12h12v-64h-12c-6.6 0-12-5.4-12-12v-24c0-6.6 5.4-12 12-12h64c6.6 0 12 5.4 12 12v100h12c6.6 0 12 5.4 12 12v24z"/></svg></div><div class="bb"><p>Oddzielenie danych uwierzytelniających od głównego programu:</p>
+<ul class="tight"><li>ułatwia ponowne wykorzystanie kodu,</li><li>zmniejsza ryzyko przypadkowego udostępnienia hasła,</li><li>pozwala zmieniać sieć lub konto bez modyfikowania programu.</li></ul>
+<p>W prawdziwym projekcie pliku zawierającego hasła i klucze nie powinno się umieszczać w publicznym repozytorium.</p></div></section><section class="box task hasic"><div class="bt">Zadanie 1.2 — Połączenie z siecią</div><div class="ic"><svg viewBox="0 0 576 512" aria-hidden="true"><path fill="currentColor" d="M572.5 241.4C518.3 135.6 410.9 64 288 64S57.7 135.6 3.5 241.4a32.4 32.4 0 0 0 0 29.2C57.7 376.4 165.1 448 288 448s230.3-71.6 284.5-177.4a32.4 32.4 0 0 0 0-29.2zM288 400a144 144 0 1 1 144-144 143.9 143.9 0 0 1-144 144zm0-240a95.3 95.3 0 0 0-25.3 3.8 47.9 47.9 0 0 1-66.9 66.9A95.8 95.8 0 1 0 288 160z"/></svg></div><div class="bb"><p>Uruchom:</p><pre class="code"><code><span class="ln"><span class="k">import</span> network</span>
+<span class="ln"><span class="k">from</span> utime <span class="k">import</span> sleep</span>
+<span class="ln"><span class="k">from</span> secrets <span class="k">import</span> WIFI_SSID, WIFI_PASSWORD</span>
+<span class="ln"></span>
+<span class="ln">wlan = network.WLAN(network.STA_IF)</span>
+<span class="ln">wlan.active(<span class="k">True</span>)</span>
+<span class="ln"></span>
+<span class="ln">wlan.connect(WIFI_SSID, WIFI_PASSWORD)</span>
+<span class="ln"></span>
+<span class="ln"><span class="k">while</span> <span class="k">not</span> wlan.isconnected():</span>
+<span class="ln">    <span class="b">print</span>(<span class="s">'Laczenie z Wi-Fi...'</span>)</span>
+<span class="ln">    sleep(1)</span>
+<span class="ln"></span>
+<span class="ln"><span class="b">print</span>(<span class="s">'Polaczono'</span>)</span>
+<span class="ln"><span class="b">print</span>(wlan.ifconfig())</span></code></pre>
+<p>Po poprawnym połączeniu odczytaj konfigurację zwróconą przez <code class="tt">ifconfig()</code>. Zidentyfikuj:</p>
+<ul class="tight"><li>adres IP Raspberry Pi Pico,</li><li>maskę podsieci,</li><li>bramę domyślną,</li><li>adres serwera DNS.</li></ul></div></section><section class="box info hasic"><div class="bt">Adres IP</div><div class="ic"><svg viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M256 8C119 8 8 119.1 8 256c0 137 111 248 248 248s248-111 248-248C504 119.1 393 8 256 8zm0 110a42 42 0 1 1 0 84 42 42 0 0 1 0-84zm56 254c0 6.6-5.4 12-12 12h-88c-6.6 0-12-5.4-12-12v-24c0-6.6 5.4-12 12-12h12v-64h-12c-6.6 0-12-5.4-12-12v-24c0-6.6 5.4-12 12-12h64c6.6 0 12 5.4 12 12v100h12c6.6 0 12 5.4 12 12v24z"/></svg></div><div class="bb"><p>Adres IP identyfikuje urządzenie w sieci. W typowej sieci lokalnej adres jest przydzielany automatycznie przez serwer DHCP.</p></div></section><h2 id="s4"><span class="num">4</span>Zadanie 2: MQTT — model publish/subscribe</h2>
+<p>MQTT (<i>Message Queuing Telemetry Transport</i>) jest lekkim protokołem komunikacyjnym często używanym w systemach IoT.</p>
+<p>W odróżnieniu od komunikacji punkt–punkt urządzenia nie muszą znać swoich adresów. Wymiana danych odbywa się przez <b>broker</b>.</p><section class="box info hasic"><div class="bt">Broker, topic i payload</div><div class="ic"><svg viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M256 8C119 8 8 119.1 8 256c0 137 111 248 248 248s248-111 248-248C504 119.1 393 8 256 8zm0 110a42 42 0 1 1 0 84 42 42 0 0 1 0-84zm56 254c0 6.6-5.4 12-12 12h-88c-6.6 0-12-5.4-12-12v-24c0-6.6 5.4-12 12-12h12v-64h-12c-6.6 0-12-5.4-12-12v-24c0-6.6 5.4-12 12-12h64c6.6 0 12 5.4 12 12v100h12c6.6 0 12 5.4 12 12v24z"/></svg></div><div class="bb"><p>Najważniejsze pojęcia MQTT:</p>
+<ul class="tight"><li><b>broker</b> — serwer pośredniczący w wymianie wiadomości,</li>
+<li><b>topic</b> — nazwa kanału, np. <code class="tt">user/feeds/temperature</code>,</li>
+<li><b>publisher</b> — klient publikujący dane,</li>
+<li><b>subscriber</b> — klient subskrybujący wybrany topic,</li>
+<li><b>payload</b> — właściwa treść wiadomości.</li></ul>
+<p>Jedno urządzenie może być jednocześnie publisherem i subscriberem.</p></div></section><figure class="diag"><svg viewBox="0 0 640 70" role="img" aria-label="Schemat: RPi Pico 2 W publikuje i subskrybuje przez broker MQTT, z którym łączy się dashboard">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#222"/></marker></defs>
+<g font-family="inherit" font-size="15" fill="#111">
+<rect x="2" y="20" width="118" height="32" rx="5" fill="#fff" stroke="#222"/><text x="61" y="41" text-anchor="middle">RPi Pico 2 W</text>
+<rect x="258" y="20" width="118" height="32" rx="5" fill="#fff" stroke="#222"/><text x="317" y="41" text-anchor="middle">Broker MQTT</text>
+<rect x="518" y="20" width="118" height="32" rx="5" fill="#fff" stroke="#222"/><text x="577" y="41" text-anchor="middle">Dashboard</text>
+<line x1="120" y1="36" x2="256" y2="36" stroke="#222" stroke-width="1.3" marker-end="url(#ah)" marker-start="url(#ah)"/>
+<text x="188" y="28" text-anchor="middle">publish</text><text x="188" y="56" text-anchor="middle">subscribe</text>
+<line x1="376" y1="36" x2="516" y2="36" stroke="#222" stroke-width="1.3" marker-end="url(#ah)" marker-start="url(#ah)"/>
+</g></svg></figure><h2 id="s5"><span class="num">5</span>Zadanie 3: Przygotowanie Adafruit IO</h2>
+<p>Załóż konto na Adafruit IO (<a href="https://io.adafruit.com/"><code class="tt">https://io.adafruit.com/</code></a>) i utwórz trzy feed-y:</p>
+<p class="disp"><code class="tt">temperature</code>&emsp;&emsp;<code class="tt">led</code>&emsp;&emsp;<code class="tt">servo</code></p>
+<p>Następnie utwórz dashboard zawierający:</p>
+<ul><li>wykres dla feed-u <code class="tt">temperature</code>,</li><li>przełącznik <i>Toggle</i> dla feed-u <code class="tt">led</code>,</li><li>suwak <i>Slider</i> dla feed-u <code class="tt">servo</code> w zakresie 0–180.</li></ul><section class="box info hasic"><div class="bt">Topic Adafruit IO</div><div class="ic"><svg viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M256 8C119 8 8 119.1 8 256c0 137 111 248 248 248s248-111 248-248C504 119.1 393 8 256 8zm0 110a42 42 0 1 1 0 84 42 42 0 0 1 0-84zm56 254c0 6.6-5.4 12-12 12h-88c-6.6 0-12-5.4-12-12v-24c0-6.6 5.4-12 12-12h12v-64h-12c-6.6 0-12-5.4-12-12v-24c0-6.6 5.4-12 12-12h64c6.6 0 12 5.4 12 12v100h12c6.6 0 12 5.4 12 12v24z"/></svg></div><div class="bb"><p>Dla feedu <code class="tt">temperature</code> topic MQTT ma postać:</p><p class="disp"><code class="tt">USERNAME/feeds/temperature</code></p>
+<p>a dla feedu <code class="tt">led</code>:</p><p class="disp"><code class="tt">USERNAME/feeds/led</code></p>
+<p>oraz dla feedu <code class="tt">servo</code>:</p><p class="disp"><code class="tt">USERNAME/feeds/servo</code>.</p>
+<p>W miejsce <code class="tt">USERNAME</code> należy wstawić nazwę użytkownika Adafruit IO.</p></div></section><section class="box task hasic"><div class="bt">Zadanie 3.1 — Uzupełnienie danych Adafruit IO</div><div class="ic"><svg viewBox="0 0 576 512" aria-hidden="true"><path fill="currentColor" d="M572.5 241.4C518.3 135.6 410.9 64 288 64S57.7 135.6 3.5 241.4a32.4 32.4 0 0 0 0 29.2C57.7 376.4 165.1 448 288 448s230.3-71.6 284.5-177.4a32.4 32.4 0 0 0 0-29.2zM288 400a144 144 0 1 1 144-144 143.9 143.9 0 0 1-144 144zm0-240a95.3 95.3 0 0 0-25.3 3.8 47.9 47.9 0 0 1-66.9 66.9A95.8 95.8 0 1 0 288 160z"/></svg></div><div class="bb"><p>Po utworzeniu konta wróć do pliku <code class="tt">secrets.py</code> przygotowanego w zadaniu 1.1.</p>
+<p>Uzupełnij:</p><pre class="code"><code><span class="ln">AIO_USERNAME = <span class="s">'nazwa_uzytkownika'</span></span>
+<span class="ln">AIO_KEY = <span class="s">'klucz_Adafruit_IO'</span></span></code></pre>
+<p>Nazwę użytkownika i klucz znajdziesz w ustawieniach konta Adafruit IO.</p>
+<p>Po zapisaniu pliku <code class="tt">secrets.py</code> dane dostępowe nie powinny być już wpisywane bezpośrednio w kolejnych programach.</p></div></section><section class="box warn hasic"><div class="bt">Uwaga</div><div class="ic"><svg viewBox="0 0 576 512" aria-hidden="true"><path fill="currentColor" d="M569.5 440C588 472 564.8 512 527.9 512H48.1c-36.9 0-60-40.1-41.6-72L246.4 24c18.5-32 64.7-32 83.2 0l239.9 416zM288 354a46 46 0 1 0 0 92 46 46 0 0 0 0-92zm-43.7-165.3 7.4 136c.3 6.4 5.6 11.3 12 11.3h48.5c6.4 0 11.6-5 12-11.3l7.4-136c.4-6.9-5.1-12.7-12-12.7h-63.4c-6.9 0-12.4 5.8-12 12.7z"/></svg></div><div class="bb"><p>Adafruit IO ogranicza liczbę publikowanych danych. Na kontach bezpłatnych nie należy wysyłać danych w każdej iteracji bardzo szybkiej pętli.</p><p>W tym laboratorium pomiary będziemy publikować co około 10&nbsp;s.</p></div></section><h2 id="s6"><span class="num">6</span>Zadanie 4: Pierwsza publikacja MQTT</h2>
+<p>W Thonny zainstaluj pakiet:</p><p class="disp"><code class="tt">umqtt.simple</code></p>
+<p>za pomocą narzędzia <i>Manage packages</i>.</p><section class="box task hasic"><div class="bt">Zadanie 4.1 — Połączenie z Wi-Fi i brokerem MQTT</div><div class="ic"><svg viewBox="0 0 576 512" aria-hidden="true"><path fill="currentColor" d="M572.5 241.4C518.3 135.6 410.9 64 288 64S57.7 135.6 3.5 241.4a32.4 32.4 0 0 0 0 29.2C57.7 376.4 165.1 448 288 448s230.3-71.6 284.5-177.4a32.4 32.4 0 0 0 0-29.2zM288 400a144 144 0 1 1 144-144 143.9 143.9 0 0 1-144 144zm0-240a95.3 95.3 0 0 0-25.3 3.8 47.9 47.9 0 0 1-66.9 66.9A95.8 95.8 0 1 0 288 160z"/></svg></div><div class="bb"><p>Utwórz program:</p><pre class="code"><code><span class="ln"><span class="k">import</span> network</span>
+<span class="ln"><span class="k">import</span> machine</span>
+<span class="ln"><span class="k">import</span> ubinascii</span>
+<span class="ln"></span>
+<span class="ln"><span class="k">from</span> utime <span class="k">import</span> sleep</span>
+<span class="ln"><span class="k">from</span> umqtt.simple <span class="k">import</span> <span class="b">MQTTClient</span></span>
+<span class="ln"></span>
+<span class="ln"><span class="k">from</span> secrets <span class="k">import</span> (WIFI_SSID, WIFI_PASSWORD, AIO_USERNAME, AIO_KEY)</span>
+<span class="ln"></span>
+<span class="ln"><span class="c"># --- Wi-Fi ---</span></span>
+<span class="ln"></span>
+<span class="ln">wlan = network.WLAN(network.STA_IF)</span>
+<span class="ln">wlan.active(<span class="k">True</span>)</span>
+<span class="ln"></span>
+<span class="ln">wlan.connect(WIFI_SSID, WIFI_PASSWORD)</span>
+<span class="ln"></span>
+<span class="ln"><span class="k">while</span> <span class="k">not</span> wlan.isconnected():</span>
+<span class="ln">    <span class="b">print</span>(<span class="s">'Laczenie z Wi-Fi...'</span>)</span>
+<span class="ln">    sleep(1)</span>
+<span class="ln"></span>
+<span class="ln"><span class="b">print</span>(<span class="s">'Wi-Fi OK'</span>)</span>
+<span class="ln"><span class="b">print</span>(wlan.ifconfig())</span>
+<span class="ln"></span>
+<span class="ln"><span class="c"># --- MQTT ---</span></span>
+<span class="ln"></span>
+<span class="ln">client_id = ubinascii.hexlify(machine.unique_id())</span>
+<span class="ln"></span>
+<span class="ln">client = <span class="b">MQTTClient</span>(client_id, <span class="s">'io.adafruit.com'</span>, user=AIO_USERNAME, password=AIO_KEY, keepalive=60)</span>
+<span class="ln"></span>
+<span class="ln">client.connect()</span>
+<span class="ln"></span>
+<span class="ln"><span class="b">print</span>(<span class="s">'Polaczono z brokerem MQTT'</span>)</span></code></pre>
+<p>Zwróć uwagę na kolejność: <b>najpierw Raspberry Pi Pico musi połączyć się z siecią Wi-Fi, a dopiero potem może nawiązać połączenie z brokerem MQTT</b>.</p></div></section><section class="box info hasic"><div class="bt">Po co <code class="tt">client_id</code>?</div><div class="ic"><svg viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M256 8C119 8 8 119.1 8 256c0 137 111 248 248 248s248-111 248-248C504 119.1 393 8 256 8zm0 110a42 42 0 1 1 0 84 42 42 0 0 1 0-84zm56 254c0 6.6-5.4 12-12 12h-88c-6.6 0-12-5.4-12-12v-24c0-6.6 5.4-12 12-12h12v-64h-12c-6.6 0-12-5.4-12-12v-24c0-6.6 5.4-12 12-12h64c6.6 0 12 5.4 12 12v100h12c6.6 0 12 5.4 12 12v24z"/></svg></div><div class="bb"><p>Broker musi rozróżniać poszczególnych klientów MQTT. Dlatego każdy klient powinien posiadać unikatowy identyfikator.</p>
+<p>Funkcja:</p><p class="disp"><code class="tt">machine.unique_id()</code></p>
+<p>zwraca identyfikator związany z konkretnym mikrokontrolerem. <code class="tt">hexlify()</code> zamienia go na wygodny zapis szesnastkowy.</p></div></section><section class="box task hasic"><div class="bt">Zadanie 4.2 — Publikowanie danych</div><div class="ic"><svg viewBox="0 0 576 512" aria-hidden="true"><path fill="currentColor" d="M572.5 241.4C518.3 135.6 410.9 64 288 64S57.7 135.6 3.5 241.4a32.4 32.4 0 0 0 0 29.2C57.7 376.4 165.1 448 288 448s230.3-71.6 284.5-177.4a32.4 32.4 0 0 0 0-29.2zM288 400a144 144 0 1 1 144-144 143.9 143.9 0 0 1-144 144zm0-240a95.3 95.3 0 0 0-25.3 3.8 47.9 47.9 0 0 1-66.9 66.9A95.8 95.8 0 1 0 288 160z"/></svg></div><div class="bb"><p>Dodaj:</p><pre class="code"><code><span class="ln">topic_temp = (AIO_USERNAME + <span class="s">'/feeds/temperature'</span>)</span>
+<span class="ln"></span>
+<span class="ln">temperature = 23.5</span>
+<span class="ln"></span>
+<span class="ln">client.publish(topic_temp, <span class="b">str</span>(temperature))</span>
+<span class="ln"></span>
+<span class="ln"><span class="b">print</span>(<span class="s">'Wyslano:'</span>, temperature)</span></code></pre>
+<p>Sprawdź w Adafruit IO, czy wartość pojawiła się w feedzie <code class="tt">temperature</code>.</p></div></section><section class="box info hasic"><div class="bt">Topic i payload są przesyłane jako dane</div><div class="ic"><svg viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M256 8C119 8 8 119.1 8 256c0 137 111 248 248 248s248-111 248-248C504 119.1 393 8 256 8zm0 110a42 42 0 1 1 0 84 42 42 0 0 1 0-84zm56 254c0 6.6-5.4 12-12 12h-88c-6.6 0-12-5.4-12-12v-24c0-6.6 5.4-12 12-12h12v-64h-12c-6.6 0-12-5.4-12-12v-24c0-6.6 5.4-12 12-12h64c6.6 0 12 5.4 12 12v100h12c6.6 0 12 5.4 12 12v24z"/></svg></div><div class="bb"><p>MQTT nie wie, że wartość <code class="tt">23.5</code> oznacza temperaturę. Znaczenie danych wynika z:</p>
+<ul class="tight"><li>wybranego topicu,</li><li>umowy przyjętej przez twórcę systemu.</li></ul>
+<p>Payload może zawierać tekst reprezentujący liczbę, napis, dane JSON lub dowolny ciąg bajtów.</p></div></section><h2 id="s7"><span class="num">7</span>Zadanie 5: Dane z DS18B20 w chmurze</h2>
+<p>Podłącz DS18B20 do <code class="tt">GP14</code> tak jak w Laboratorium 7.</p><section class="box task hasic"><div class="bt">Zadanie 5.1 — Publikowanie temperatury</div><div class="ic"><svg viewBox="0 0 576 512" aria-hidden="true"><path fill="currentColor" d="M572.5 241.4C518.3 135.6 410.9 64 288 64S57.7 135.6 3.5 241.4a32.4 32.4 0 0 0 0 29.2C57.7 376.4 165.1 448 288 448s230.3-71.6 284.5-177.4a32.4 32.4 0 0 0 0-29.2zM288 400a144 144 0 1 1 144-144 143.9 143.9 0 0 1-144 144zm0-240a95.3 95.3 0 0 0-25.3 3.8 47.9 47.9 0 0 1-66.9 66.9A95.8 95.8 0 1 0 288 160z"/></svg></div><div class="bb"><p>Rozbuduj program tak, aby:</p>
+<ol class="tight"><li>połączył się z Wi-Fi,</li><li>połączył się z brokerem MQTT,</li><li>skonfigurował czujnik DS18B20,</li><li>co około 10&nbsp;s wykonywał pomiar temperatury,</li><li>publikował wynik do feedu <code class="tt">temperature</code>.</li></ol>
+<p>Pamiętaj o prawidłowej sekwencji:</p><pre class="code"><code><span class="ln">ds.convert_temp()</span>
+<span class="ln">sleep_ms(750)</span>
+<span class="ln">temperature = ds.read_temp(rom)</span></code></pre>
+<p>Obserwuj wykres temperatury w dashboardzie. Ogrzej czujnik palcami i sprawdź, po jakim czasie zmiana pojawi się w chmurze.</p></div></section><section class="box tip hasic"><div class="bt">System IoT ma opóźnienie</div><div class="ic"><svg viewBox="0 0 352 512" aria-hidden="true"><path fill="currentColor" d="M96.1 454.4c0 6.3 1.9 12.4 5.4 17.7l17.1 25.7a32 32 0 0 0 26.6 14.3h61.7a32 32 0 0 0 26.6-14.3l17.1-25.7a32 32 0 0 0 5.4-17.7l.04-38.4H96l.1 38.4zM0 176c0 44.4 16.5 84.9 43.6 115.8 16.5 18.8 42.4 58.2 52.2 91.5v.3h160v-.3c9.9-33.3 35.7-72.7 52.2-91.5A175.3 175.3 0 0 0 352 176C352 78.6 272.9-.3 175.5 0 73.4.3 0 83 0 176zm176-80c-44.1 0-80 35.9-80 80 0 8.8-7.2 16-16 16s-16-7.2-16-16c0-61.8 50.2-112 112-112 8.8 0 16 7.2 16 16s-7.2 16-16 16z"/></svg></div><div class="bb"><p>Wartość wyświetlana na dashboardzie nie pojawia się natychmiast po zmianie temperatury. Na całkowite opóźnienie wpływają m.in.:</p>
+<ul class="tight"><li>czas konwersji DS18B20,</li><li>okres pomiędzy publikacjami,</li><li>transmisja Wi-Fi,</li><li>broker MQTT,</li><li>odświeżanie dashboardu.</li></ul></div></section><h2 id="s8"><span class="num">8</span>Zadanie 6: Odbieranie poleceń z MQTT</h2>
+<p>Teraz Raspberry Pi Pico będzie odbierało wiadomości z feedu <code class="tt">led</code>. W tym zadaniu wykorzystamy kompletny przykład, aby było widoczne, kiedy należy ustawić funkcję callback, wykonać subskrypcję i rozpocząć odbieranie wiadomości.</p><section class="box task hasic"><div class="bt">Zadanie 6.1 — Subskrypcja i sterowanie diodą</div><div class="ic"><svg viewBox="0 0 576 512" aria-hidden="true"><path fill="currentColor" d="M572.5 241.4C518.3 135.6 410.9 64 288 64S57.7 135.6 3.5 241.4a32.4 32.4 0 0 0 0 29.2C57.7 376.4 165.1 448 288 448s230.3-71.6 284.5-177.4a32.4 32.4 0 0 0 0-29.2zM288 400a144 144 0 1 1 144-144 143.9 143.9 0 0 1-144 144zm0-240a95.3 95.3 0 0 0-25.3 3.8 47.9 47.9 0 0 1-66.9 66.9A95.8 95.8 0 1 0 288 160z"/></svg></div><div class="bb"><p>Uruchom program:</p><pre class="code"><code><span class="ln"><span class="k">import</span> network</span>
+<span class="ln"><span class="k">import</span> machine</span>
+<span class="ln"><span class="k">import</span> ubinascii</span>
+<span class="ln"></span>
+<span class="ln"><span class="k">from</span> machine <span class="k">import</span> <span class="b">Pin</span></span>
+<span class="ln"><span class="k">from</span> utime <span class="k">import</span> sleep</span>
+<span class="ln"><span class="k">from</span> umqtt.simple <span class="k">import</span> <span class="b">MQTTClient</span></span>
+<span class="ln"></span>
+<span class="ln"><span class="k">from</span> secrets <span class="k">import</span> (WIFI_SSID, WIFI_PASSWORD, AIO_USERNAME, AIO_KEY)</span>
+<span class="ln"></span>
+<span class="ln"><span class="c"># --- Wi-Fi ---</span></span>
+<span class="ln"></span>
+<span class="ln">wlan = network.WLAN(network.STA_IF)</span>
+<span class="ln">wlan.active(<span class="k">True</span>)</span>
+<span class="ln"></span>
+<span class="ln">wlan.connect(WIFI_SSID, WIFI_PASSWORD)</span>
+<span class="ln"></span>
+<span class="ln"><span class="k">while</span> <span class="k">not</span> wlan.isconnected():</span>
+<span class="ln">    <span class="b">print</span>(<span class="s">'Laczenie z Wi-Fi...'</span>)</span>
+<span class="ln">    sleep(1)</span>
+<span class="ln"></span>
+<span class="ln"><span class="c"># --- LED ---</span></span>
+<span class="ln"></span>
+<span class="ln">led = <span class="b">Pin</span>(15, <span class="b">Pin</span>.OUT, value=1)</span>
+<span class="ln"></span>
+<span class="ln"><span class="c"># --- MQTT ---</span></span>
+<span class="ln"></span>
+<span class="ln">client_id = ubinascii.hexlify(machine.unique_id())</span>
+<span class="ln"></span>
+<span class="ln">client = <span class="b">MQTTClient</span>(client_id, <span class="s">'io.adafruit.com'</span>, user=AIO_USERNAME, password=AIO_KEY, keepalive=60)</span>
+<span class="ln"></span>
+<span class="ln">topic_led = (AIO_USERNAME + <span class="s">'/feeds/led'</span>)</span>
+<span class="ln"></span>
+<span class="ln"><span class="k">def</span> mqtt_callback(topic, msg):</span>
+<span class="ln">    <span class="b">print</span>(<span class="s">'Topic:'</span>, topic)</span>
+<span class="ln">    <span class="b">print</span>(<span class="s">'Message:'</span>, msg)</span>
+<span class="ln"></span>
+<span class="ln">    <span class="k">if</span> msg == <span class="s">b'ON'</span>:</span>
+<span class="ln">        led.value(0)</span>
+<span class="ln"></span>
+<span class="ln">    <span class="k">elif</span> msg == <span class="s">b'OFF'</span>:</span>
+<span class="ln">        led.value(1)</span>
+<span class="ln"></span>
+<span class="ln">client.set_callback(mqtt_callback)</span>
+<span class="ln"></span>
+<span class="ln">client.connect()</span>
+<span class="ln"></span>
+<span class="ln">client.subscribe(topic_led)</span>
+<span class="ln"></span>
+<span class="ln"><span class="b">print</span>(<span class="s">'Oczekiwanie na polecenia MQTT...'</span>)</span>
+<span class="ln"></span>
+<span class="ln"><span class="k">while</span> <span class="k">True</span>:</span>
+<span class="ln">    client.check_msg()</span>
+<span class="ln">    sleep(0.1)</span></code></pre>
+<p>Ustaw w widżecie Toggle:</p>
+<ul class="tight"><li>wartość ON: <code class="tt">ON</code>,</li><li>wartość OFF: <code class="tt">OFF</code>.</li></ul>
+<p>Sprawdź, czy przełącznik na dashboardzie steruje diodą na stanowisku.</p>
+<p>Zwróć uwagę na kolejność:</p>
+<ol class="tight"><li>przygotowanie funkcji <code class="tt">mqtt_callback()</code>,</li><li>przypisanie jej za pomocą <code class="tt">set_callback()</code>,</li><li>połączenie z brokerem,</li><li>wykonanie <code class="tt">subscribe()</code>,</li><li>regularne wywoływanie <code class="tt">check_msg()</code> w pętli głównej.</li></ol></div></section><section class="box info hasic"><div class="bt">Dlaczego porównujemy z <code class="tt">b&#x27;ON&#x27;</code>?</div><div class="ic"><svg viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M256 8C119 8 8 119.1 8 256c0 137 111 248 248 248s248-111 248-248C504 119.1 393 8 256 8zm0 110a42 42 0 1 1 0 84 42 42 0 0 1 0-84zm56 254c0 6.6-5.4 12-12 12h-88c-6.6 0-12-5.4-12-12v-24c0-6.6 5.4-12 12-12h12v-64h-12c-6.6 0-12-5.4-12-12v-24c0-6.6 5.4-12 12-12h64c6.6 0 12 5.4 12 12v100h12c6.6 0 12 5.4 12 12v24z"/></svg></div><div class="bb"><p>Biblioteka MQTT przekazuje odebraną wiadomość jako obiekt typu <code class="tt">bytes</code>, a nie <code class="tt">str</code>.</p>
+<p>Dlatego:</p><p class="disp"><code class="tt">msg == b&#x27;ON&#x27;</code></p>
+<p>porównuje dwa obiekty tego samego typu.</p>
+<p>Alternatywnie można użyć:</p><p class="disp"><code class="tt">text = msg.decode()</code></p>
+<p>i później porównywać <code class="tt">text == &#x27;ON&#x27;</code>.</p></div></section><section class="box info hasic"><div class="bt">Co robi <code class="tt">check_msg()</code>?</div><div class="ic"><svg viewBox="0 0 512 512" aria-hidden="true"><path fill="currentColor" d="M256 8C119 8 8 119.1 8 256c0 137 111 248 248 248s248-111 248-248C504 119.1 393 8 256 8zm0 110a42 42 0 1 1 0 84 42 42 0 0 1 0-84zm56 254c0 6.6-5.4 12-12 12h-88c-6.6 0-12-5.4-12-12v-24c0-6.6 5.4-12 12-12h12v-64h-12c-6.6 0-12-5.4-12-12v-24c0-6.6 5.4-12 12-12h64c6.6 0 12 5.4 12 12v100h12c6.6 0 12 5.4 12 12v24z"/></svg></div><div class="bb"><p>Funkcja <code class="tt">check_msg()</code> sprawdza, czy broker przesłał nową wiadomość. Jeżeli wiadomość jest dostępna, biblioteka wywołuje funkcję ustawioną przez:</p>
+<p class="disp"><code class="tt">set_callback(...)</code>.</p>
+<p>Jeżeli wiadomości nie ma, program wykonuje dalsze instrukcje. Dzięki temu urządzenie może jednocześnie wykonywać pomiary i reagować na polecenia z sieci.</p></div></section><h2 id="s9"><span class="num">9</span>Zadanie końcowe: Miniwęzeł IoT</h2><section class="box final"><div class="bt">Zadanie 7.1 — Pomiar i zdalne sterowanie</div><div class="bb"><p>Połącz wszystkie elementy laboratorium w jeden program.</p>
+<p>System powinien:</p>
+<ol class="tight"><li>połączyć Raspberry Pi Pico 2 W z Wi-Fi,</li><li>połączyć klienta z brokerem MQTT,</li><li>subskrybować feed <code class="tt">led</code>,</li><li>co około 10&nbsp;s mierzyć temperaturę z DS18B20,</li><li>publikować temperaturę do feedu <code class="tt">temperature</code>,</li><li>pomiędzy pomiarami regularnie wykonywać <code class="tt">client.check_msg()</code>,</li><li>sterować diodą zgodnie z poleceniami z dashboardu,</li><li>wypisywać w konsoli informacje o wysłanych i odebranych wiadomościach.</li></ol>
+<p>Przetestuj jednocześnie:</p>
+<ul class="tight"><li>zmianę temperatury widoczną na wykresie,</li><li>sterowanie diodą z poziomu przeglądarki.</li></ul></div></section><section class="box final"><div class="bt">Zadanie 7.2 — zdalne sterowanie serwomechanizmem</div><div class="bb"><p>Podłącz serwomechanizm:</p>
+<ul class="tight"><li>sygnał sterujący do <code class="tt">GP16</code>,</li><li>zasilanie do 5&nbsp;V,</li><li>GND do wspólnej masy układu.</li></ul>
+<section class="box warn hasic"><div class="bt">Uwaga</div><div class="ic"><svg viewBox="0 0 576 512" aria-hidden="true"><path fill="currentColor" d="M569.5 440C588 472 564.8 512 527.9 512H48.1c-36.9 0-60-40.1-41.6-72L246.4 24c18.5-32 64.7-32 83.2 0l239.9 416zM288 354a46 46 0 1 0 0 92 46 46 0 0 0 0-92zm-43.7-165.3 7.4 136c.3 6.4 5.6 11.3 12 11.3h48.5c6.4 0 11.6-5 12-11.3l7.4-136c.4-6.9-5.1-12.7-12-12.7h-63.4c-6.9 0-12.4 5.8-12 12.7z"/></svg></div><div class="bb"><p>Nie zasilaj serwomechanizmu z wyjścia 3,3&nbsp;V Raspberry Pi Pico. Serwo powinno być zasilane z linii 5&nbsp;V stanowiska, a jego masa musi być połączona z masą mikrokontrolera.</p></div></section>
+<p>Na dashboardzie stwórz suwak przypisany do feedu <code class="tt">servo</code>. Ustaw zakres 0–180.</p>
+<p>Przypomnij sobie Laboratorium 3. Serwomechanizm sterujemy sygnałem PWM o częstotliwości około 50&nbsp;Hz. Przyjmij:</p>
+<ul class="tight"><li>0° — impuls około 1000&nbsp;µs,</li><li>90° — impuls około 1500&nbsp;µs,</li><li>180° — impuls około 2000&nbsp;µs.</li></ul>
+<p>Możesz wykorzystać funkcję:</p><pre class="code"><code><span class="ln"><span class="k">from</span> machine <span class="k">import</span> <span class="b">PWM</span></span>
+<span class="ln"></span>
+<span class="ln">servo = <span class="b">PWM</span>(<span class="b">Pin</span>(16))</span>
+<span class="ln">servo.freq(50)</span>
+<span class="ln"></span>
+<span class="ln"><span class="k">def</span> set_servo_angle(angle):</span>
+<span class="ln">    angle = <span class="b">max</span>(0, <span class="b">min</span>(180, angle))</span>
+<span class="ln"></span>
+<span class="ln">    pulse_us = 1000 + angle * 1000 // 180</span>
+<span class="ln"></span>
+<span class="ln">    duty = <span class="b">int</span>(</span>
+<span class="ln">        pulse_us * 65535 / 20000</span>
+<span class="ln">    )</span>
+<span class="ln"></span>
+<span class="ln">    servo.duty_u16(duty)</span></code></pre>
+<p>Utwórz topic:</p><pre class="code"><code><span class="ln">topic_servo = (</span>
+<span class="ln">    AIO_USERNAME + <span class="s">'/feeds/servo'</span></span>
+<span class="ln">)</span></code></pre>
+<p>i zasubskrybuj go:</p><pre class="code"><code><span class="ln">client.subscribe(topic_servo)</span></code></pre>
+<p>Rozbuduj funkcję callback tak, aby rozpoznawała, z którego topicu przyszła wiadomość:</p><pre class="code"><code><span class="ln"><span class="k">def</span> mqtt_callback(topic, msg):</span>
+<span class="ln">    <span class="k">if</span> topic == topic_led.encode():</span>
+<span class="ln">        <span class="k">if</span> msg == <span class="s">b'ON'</span>:</span>
+<span class="ln">            led.value(0)</span>
+<span class="ln"></span>
+<span class="ln">        <span class="k">elif</span> msg == <span class="s">b'OFF'</span>:</span>
+<span class="ln">            led.value(1)</span>
+<span class="ln"></span>
+<span class="ln">    <span class="k">elif</span> topic == topic_servo.encode():</span>
+<span class="ln">        angle = <span class="b">int</span>(msg.decode())</span>
+<span class="ln">        set_servo_angle(angle)</span></code></pre>
+<p>Przetestuj:</p>
+<ol class="tight"><li>sterowanie diodą za pomocą przełącznika,</li><li>sterowanie położeniem serwa za pomocą suwaka,</li><li>jednoczesne publikowanie temperatury.</li></ol>
+<p>Zwróć uwagę, że w tym samym programie Raspberry Pi Pico jest jednocześnie:</p>
+<ul class="tight"><li>publisherem temperatury,</li><li>subscriberem polecenia ON/OFF,</li><li>subscriberem wartości liczbowej określającej położenie serwa.</li></ul></div></section><h2 id="s10"><span class="num">10</span>Podsumowanie</h2><section class="box tip hasic"><div class="bt">Po tych zajęciach powinieneś umieć</div><div class="ic"><svg viewBox="0 0 352 512" aria-hidden="true"><path fill="currentColor" d="M96.1 454.4c0 6.3 1.9 12.4 5.4 17.7l17.1 25.7a32 32 0 0 0 26.6 14.3h61.7a32 32 0 0 0 26.6-14.3l17.1-25.7a32 32 0 0 0 5.4-17.7l.04-38.4H96l.1 38.4zM0 176c0 44.4 16.5 84.9 43.6 115.8 16.5 18.8 42.4 58.2 52.2 91.5v.3h160v-.3c9.9-33.3 35.7-72.7 52.2-91.5A175.3 175.3 0 0 0 352 176C352 78.6 272.9-.3 175.5 0 73.4.3 0 83 0 176zm176-80c-44.1 0-80 35.9-80 80 0 8.8-7.2 16-16 16s-16-7.2-16-16c0-61.8 50.2-112 112-112 8.8 0 16 7.2 16 16s-7.2 16-16 16z"/></svg></div><div class="bb"><ul class="tight">
+<li>połączyć Raspberry Pi Pico 2 W z siecią Wi-Fi,</li>
+<li>odczytać konfigurację IP urządzenia,</li>
+<li>wyjaśnić pojęcia broker, topic, publisher, subscriber i payload,</li>
+<li>połączyć klienta MicroPython z brokerem MQTT,</li>
+<li>publikować dane pomiarowe,</li>
+<li>subskrybować topic i obsługiwać odebrane wiadomości,</li>
+<li>wykorzystać callback do sterowania elementem wykonawczym,</li>
+<li>odebrać przez MQTT wartość liczbową i wykorzystać ją do sterowania serwomechanizmem,</li>
+<li>zbudować prosty system IoT z komunikacją dwukierunkową.</li></ul></div></section><section class="box warn hasic"><div class="bt">Uwaga</div><div class="ic"><svg viewBox="0 0 576 512" aria-hidden="true"><path fill="currentColor" d="M569.5 440C588 472 564.8 512 527.9 512H48.1c-36.9 0-60-40.1-41.6-72L246.4 24c18.5-32 64.7-32 83.2 0l239.9 416zM288 354a46 46 0 1 0 0 92 46 46 0 0 0 0-92zm-43.7-165.3 7.4 136c.3 6.4 5.6 11.3 12 11.3h48.5c6.4 0 11.6-5 12-11.3l7.4-136c.4-6.9-5.1-12.7-12-12.7h-63.4c-6.9 0-12.4 5.8-12 12.7z"/></svg></div><div class="bb"><p>Przed opuszczeniem stanowiska usuń z pamięci Raspberry Pi Pico plik <code class="tt">secrets.py</code> zawierający hasło i klucz Adafruit IO, jeżeli używane konto lub sieć nie są przeznaczone wyłącznie do ćwiczeń. Usuń także pozostałe pliki utworzone podczas laboratorium.</p></div></section>
+</body>
+</html>
